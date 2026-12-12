@@ -326,3 +326,25 @@ textarea[aria-invalid] {
   margin: 0;
   color: var(--texte-doux);
 }
+
+/* Mention sur les données personnelles */
+.confidentialite {
+  margin-top: 24px;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.confidentialite h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--texte);
+}
+
+.confidentialite p {
+  margin: 0 0 8px;
+}
+
+label a,
+.confidentialite a {
+  color: var(--vert-fonce);
+}
