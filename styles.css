@@ -33,7 +33,7 @@ body {
   background: var(--fond);
 }
 
-/* Grande photo de l'ONG en fond, fondue dans la couleur de la page.
+/* Grande photo de l'ONG (noir et blanc, recadrée) en fond, très pâle sous un voile clair.
    Calque fixe (et non background-attachment: fixed, mal géré sur iPhone) ;
    le formulaire garde sa carte blanche opaque, donc sa lisibilité ne change pas. */
 body::before {
@@ -42,8 +42,8 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(rgba(247, 250, 248, 0.7), rgba(247, 250, 248, 0.86) 45%, rgba(247, 250, 248, 0.95)),
-    url("assets/fond-don.jpg") center 30% / cover no-repeat,
+    linear-gradient(rgba(247, 250, 248, 0.86), rgba(247, 250, 248, 0.9) 45%, rgba(247, 250, 248, 0.94)),
+    url("assets/fond-don.jpg") center 40% / cover no-repeat,
     var(--fond);
   pointer-events: none;
 }
