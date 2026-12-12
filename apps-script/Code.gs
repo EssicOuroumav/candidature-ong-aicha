@@ -40,6 +40,7 @@ function setup() {
   feuille.setFrozenRows(1);
   var regle = SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).setAllowInvalid(false).build();
   feuille.getRange(2, COLONNES.length, 1000, 1).setDataValidation(regle);
+  installerScore(classeur);
   var dossier = DriveApp.createFolder('CV – Candidatures ONG AICHA');
   props.setProperty('FEUILLE_ID', classeur.getId());
   props.setProperty('DOSSIER_ID', dossier.getId());
@@ -143,16 +144,16 @@ function traiter(d) {
     lienCv = fichier.getUrl();
   }
 
+  var ligne = feuille.getLastRow() + 1;
   feuille.appendRow([new Date(), cellule(c.nom), "'" + c.whatsapp, cellule(c.commune), c.etudes, c.experience,
-    c.bureautique, c.disponibilite, cellule(c.motivation), lienCv, c.benevolat, '', STATUTS[0]]);
-  ligneAjoutee(feuille);
+    c.bureautique, c.disponibilite, cellule(c.motivation), lienCv, c.benevolat, formuleScore(ligne), STATUTS[0]]);
 
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
       'Nouvelle candidature secrétaire – ' + c.nom,
       'Nouvelle candidature reçue.\n\nNom : ' + c.nom + '\nCommune : ' + c.commune + '\nÉtudes : ' + c.etudes +
       '\nExpérience : ' + c.experience + '\nWord et Excel : ' + c.bureautique + '\nDisponibilité : ' + c.disponibilite +
-      '\nBénévolat : ' + c.benevolat + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
+      '\nBénévolat : ' + c.benevolat + '\nScore : ' + scoreSelonBareme(c, !!cv, lireBareme()) + ' / ' + maxBareme(lireBareme()) + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
       '\n\nToutes les réponses : ' + SpreadsheetApp.openById(props.getProperty('FEUILLE_ID')).getUrl());
   } catch (err) {
     console.error("E-mail non envoyé : " + (err && err.name)); // la candidature reste enregistrée
@@ -160,8 +161,6 @@ function traiter(d) {
   return { ok: true, code: 'recu' };
 }
 
-// Point d'accroche pour le calcul du score (ticket suivant). Ne fait rien ici.
-function ligneAjoutee(feuille) {}
 
 function verifierCv(f) {
   var nom = texte(f.nom, 120);
@@ -203,4 +202,68 @@ function contenuConforme(extension, octets) {
     case '.heic': case '.heif': return debut([0x66, 0x74, 0x79, 0x70], 4); // « ftyp »
     default: return false;
   }
+}
+
+// ---- Score de présélection (aide au tri : la décision reste humaine, colonne Statut) ----
+
+// Barème par défaut, recopié dans l'onglet « Barème » à l'installation ; on le modifie ensuite dans la feuille.
+var BAREME = [
+  ["Niveau d'études", 'BEPC', 0], ["Niveau d'études", 'BAC', 1], ["Niveau d'études", 'BTS / Licence', 3], ["Niveau d'études", 'Master et plus', 2],
+  ['Expérience', 'Aucune', 0], ['Expérience', 'Moins de 6 mois', 1], ['Expérience', '6 à 12 mois', 2], ['Expérience', "Plus d'un an", 3],
+  ['Word et Excel', 'Débutant', 0], ['Word et Excel', 'Intermédiaire', 2], ['Word et Excel', 'Avancé', 3],
+  ['Disponibilité', 'Temps plein', 3], ['Disponibilité', 'Mi-temps', 1], ['Disponibilité', 'Week-end', 0],
+  ['CV', 'Joint', 1]
+];
+// Question du barème -> colonne de la feuille Candidatures (E à H).
+var COLONNES_SCORE = [["Niveau d'études", 'E'], ['Expérience', 'F'], ['Word et Excel', 'G'], ['Disponibilité', 'H']];
+
+// Formule du score d'une ligne : lit l'onglet Barème, donc un changement de barème recalcule tout.
+function formuleScore(n) {
+  var parts = COLONNES_SCORE.map(function (q) {
+    return 'SUMIFS(\'Barème\'!$C:$C,\'Barème\'!$A:$A,"' + q[0].replace(/"/g, '""') + '",\'Barème\'!$B:$B,' + q[1] + n + ')';
+  });
+  parts.push('IF(LEFT(J' + n + ',4)="http",SUMIFS(\'Barème\'!$C:$C,\'Barème\'!$A:$A,"CV",\'Barème\'!$B:$B,"Joint"),0)');
+  return '=' + parts.join('+');
+}
+
+// Même calcul en JavaScript (pour l'e-mail de notification et les tests).
+function scoreSelonBareme(c, cvJoint, bareme) {
+  var b = bareme || BAREME;
+  var points = function (q, r) {
+    for (var i = 0; i < b.length; i++) if (b[i][0] === q && b[i][1] === r) return Number(b[i][2]) || 0;
+    return 0;
+  };
+  return points("Niveau d'études", c.etudes) + points('Expérience', c.experience) + points('Word et Excel', c.bureautique) +
+    points('Disponibilité', c.disponibilite) + (cvJoint ? points('CV', 'Joint') : 0);
+}
+
+function installerScore(classeur) {
+  var bar = classeur.insertSheet('Barème');
+  bar.getRange(1, 1, 1, 3).setValues([['Question', 'Réponse', 'Points']]).setFontWeight('bold');
+  bar.getRange(2, 1, BAREME.length, 3).setValues(BAREME);
+  var cl = classeur.insertSheet('Classement');
+  cl.getRange(1, 1, 1, 6).setValues([['Rang', 'Nom et prénoms', 'WhatsApp', 'Score', 'Statut', 'Date']]).setFontWeight('bold');
+  // Rang : deux scores égaux ont le même rang, marqué « ex æquo ».
+  for (var i = 2; i <= 16; i++) {
+    cl.getRange(i, 1).setFormula('=IF(D' + i + '="","",(COUNTIF($D$2:$D$16,">"&D' + i + ')+1)&IF(COUNTIF($D$2:$D$16,D' + i + ')>1," (ex æquo)",""))');
+  }
+  // 15 meilleurs profils : score décroissant, puis arrivée la plus ancienne d'abord.
+  cl.getRange(2, 2).setFormula('=IFERROR(ARRAY_CONSTRAIN(SORT(FILTER({Candidatures!B2:B,Candidatures!C2:C,Candidatures!L2:L,Candidatures!M2:M,Candidatures!A2:A},Candidatures!B2:B<>""),3,FALSE,5,TRUE),15,5),"Aucune candidature pour le moment")');
+}
+
+// Barème actuel de l'onglet (modifié par l'association), sinon barème par défaut.
+function lireBareme() {
+  var id = PropertiesService.getScriptProperties().getProperty('FEUILLE_ID');
+  var bar = id && SpreadsheetApp.openById(id).getSheetByName('Barème');
+  if (!bar || bar.getLastRow() < 2) return BAREME;
+  return bar.getRange(2, 1, bar.getLastRow() - 1, 3).getValues();
+}
+
+// Total possible : meilleure réponse de chaque question.
+function maxBareme(b) {
+  var max = {};
+  for (var i = 0; i < b.length; i++) max[b[i][0]] = Math.max(max[b[i][0]] || 0, Number(b[i][2]) || 0);
+  var t = 0;
+  for (var q in max) t += max[q];
+  return t;
 }
