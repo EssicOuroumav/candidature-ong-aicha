@@ -133,3 +133,10 @@ test("plus de 30 envois dans la même minute : « occupé », sans écriture", (
   assert.equal(g.post(candidature({ whatsapp: "05 99 99 99 99" })).code, "occupe");
   assert.equal(g.etat.lignes.length, 30);
 });
+
+test("40 envois invalides dans la minute ne bloquent pas une vraie candidature", () => {
+  const g = installe();
+  for (let i = 0; i < 40; i++) g.post(candidature({ etudes: "inventé" }));
+  assert.equal(g.post(candidature()).code, "recu");
+  assert.equal(g.etat.lignes.length, 1);
+});

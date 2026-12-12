@@ -94,12 +94,6 @@ function traiter(d) {
   // Champ piège rempli : réponse neutre, rien n'est écrit.
   if (texte(d.site_web, 200)) return { ok: true, code: 'recu' };
 
-  var compte = CacheService.getScriptCache();
-  var cle = 'envois-' + Math.floor(Date.now() / 60000);
-  var n = Number(compte.get(cle) || 0);
-  if (n >= REGLES.envoisParMinute) return { ok: false, code: 'occupe' };
-  compte.put(cle, String(n + 1), 120);
-
   var c = {
     nom: texte(d.nom, REGLES.longueurs.nom),
     whatsapp: texte(d.whatsapp, 20),
@@ -122,6 +116,13 @@ function traiter(d) {
     cv = verifierCv(d.cv);
     if (!cv.ok) return { ok: false, code: cv.code };
   }
+
+  // Plafond global compté seulement pour les candidatures valides : des envois invalides ne bloquent personne.
+  var compte = CacheService.getScriptCache();
+  var cleMinute = 'envois-' + Math.floor(Date.now() / 60000);
+  var n = Number(compte.get(cleMinute) || 0);
+  if (n >= REGLES.envoisParMinute) return { ok: false, code: 'occupe' };
+  compte.put(cleMinute, String(n + 1), 120);
 
   var props = PropertiesService.getScriptProperties();
   var feuille = SpreadsheetApp.openById(props.getProperty('FEUILLE_ID')).getSheetByName('Candidatures');
