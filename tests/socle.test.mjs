@@ -52,7 +52,10 @@ test("à 375 px : aucun débordement horizontal, aucune erreur, aucune requête 
   const { server, base } = await servir();
   const b = await lancer();
   try {
+    // La page doit exister (sinon Chrome affiche sa propre page d'erreur, avec un titre).
+    assert.equal((await fetch(base + "/index.html")).status, 200, "index.html absent");
     await ouvrir(b, base + "/index.html", 375);
+    assert.match(await evaluer(b, "document.title"), /ONG AICHA/);
     const r = await evaluer(b, `({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, h1: document.querySelector("h1")?.textContent.trim() || "" })`);
     assert.ok(r.h1.length > 5, "titre principal absent");
     assert.ok(r.sw <= r.cw, `débordement : ${r.sw} px pour ${r.cw} px`);
