@@ -15,7 +15,7 @@ test("setup() : feuille privée avec les 13 colonnes et la liste des statuts, do
     "Word et Excel", "Disponibilité", "Pourquoi ce poste", "CV", "Bénévolat", "Score", "Statut"]);
   assert.equal(g.feuille.nom, "Candidatures");
   const statut = g.etat.validations.find((v) => v.col === 13);
-  assert.deepEqual(statut.v.liste, ["À trier", "Retenu secrétaire", "Vivier bénévole", "Écarté"]);
+  assert.deepEqual([...statut.v.liste], ["À trier", "Retenu secrétaire", "Vivier bénévole", "Écarté"]);
   assert.equal(g.etat.props.FEUILLE_ID, "feuille-1");
   assert.equal(g.etat.props.DOSSIER_ID, "dossier-1");
   // Aucun partage : le script ne contient aucun appel de partage.
