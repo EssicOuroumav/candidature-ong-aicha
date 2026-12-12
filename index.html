@@ -10,6 +10,7 @@
 <meta property="og:description" content="Postulez en moins de 3 minutes depuis votre téléphone. CV facultatif.">
 <link rel="icon" href="assets/aicha-logo.png">
 <link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="entete">
@@ -21,6 +22,107 @@
     <h1>Secrétaire (stage) à l'ONG AICHA</h1>
     <p>Postulez en moins de 3 minutes. Aucun compte n'est nécessaire et le CV est facultatif : sans CV sous la main, vous pourrez l'envoyer plus tard par WhatsApp.</p>
   </section>
+
+  <form id="candidature" class="carte" novalidate>
+    <p class="legende-obligatoire">Les questions marquées <span class="obligatoire" aria-hidden="true">*</span> sont obligatoires.</p>
+
+    <div class="question">
+      <label for="nom">1. Nom et prénoms <span class="obligatoire" aria-hidden="true">*</span></label>
+      <input id="nom" name="nom" type="text" autocomplete="name" maxlength="80" required aria-describedby="nom-erreur">
+      <p class="erreur" id="nom-erreur" aria-live="polite"></p>
+    </div>
+
+    <div class="question">
+      <label for="whatsapp">2. Numéro WhatsApp <span class="obligatoire" aria-hidden="true">*</span></label>
+      <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07 00 00 00 00" required aria-describedby="whatsapp-erreur">
+      <p class="erreur" id="whatsapp-erreur" aria-live="polite"></p>
+    </div>
+
+    <div class="question">
+      <label for="commune">3. Commune ou quartier de résidence <span class="obligatoire" aria-hidden="true">*</span></label>
+      <input id="commune" name="commune" type="text" autocomplete="address-level2" maxlength="60" placeholder="Exemple : Yopougon" required aria-describedby="commune-erreur">
+      <p class="erreur" id="commune-erreur" aria-live="polite"></p>
+    </div>
+
+    <fieldset class="question" aria-describedby="etudes-erreur">
+      <legend>4. Niveau d'études <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <div class="choix-liste">
+        <label class="choix"><input type="radio" name="etudes" value="BEPC" required> BEPC</label>
+        <label class="choix"><input type="radio" name="etudes" value="BAC"> BAC</label>
+        <label class="choix"><input type="radio" name="etudes" value="BTS / Licence"> BTS / Licence</label>
+        <label class="choix"><input type="radio" name="etudes" value="Master et plus"> Master et plus</label>
+      </div>
+      <p class="erreur" id="etudes-erreur" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="question" aria-describedby="experience-erreur">
+      <legend>5. Expérience en secrétariat ou administration <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <div class="choix-liste">
+        <label class="choix"><input type="radio" name="experience" value="Aucune" required> Aucune</label>
+        <label class="choix"><input type="radio" name="experience" value="Moins de 6 mois"> Moins de 6 mois</label>
+        <label class="choix"><input type="radio" name="experience" value="6 à 12 mois"> 6 à 12 mois</label>
+        <label class="choix"><input type="radio" name="experience" value="Plus d'un an"> Plus d'un an</label>
+      </div>
+      <p class="erreur" id="experience-erreur" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="question" aria-describedby="bureautique-erreur">
+      <legend>6. Maîtrise de Word et Excel <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <div class="choix-liste">
+        <label class="choix"><input type="radio" name="bureautique" value="Débutant" required> Débutant</label>
+        <label class="choix"><input type="radio" name="bureautique" value="Intermédiaire"> Intermédiaire</label>
+        <label class="choix"><input type="radio" name="bureautique" value="Avancé"> Avancé</label>
+      </div>
+      <p class="erreur" id="bureautique-erreur" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="question" aria-describedby="disponibilite-erreur">
+      <legend>7. Disponibilité <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <div class="choix-liste">
+        <label class="choix"><input type="radio" name="disponibilite" value="Temps plein" required> Temps plein</label>
+        <label class="choix"><input type="radio" name="disponibilite" value="Mi-temps"> Mi-temps</label>
+        <label class="choix"><input type="radio" name="disponibilite" value="Week-end"> Week-end</label>
+      </div>
+      <p class="erreur" id="disponibilite-erreur" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="question">
+      <label for="motivation">8. Pourquoi ce poste ? <span class="facultatif">(facultatif, 2 lignes)</span></label>
+      <textarea id="motivation" name="motivation" rows="2" maxlength="200" aria-describedby="motivation-aide"></textarea>
+      <p class="aide" id="motivation-aide"><span id="motivation-compte">0</span> / 200 caractères</p>
+    </div>
+
+    <div class="question">
+      <label for="cv">9. Votre CV <span class="facultatif">(facultatif)</span></label>
+      <p class="aide" id="cv-aide">PDF, Word ou photo, 5 Mo maximum. Pas de CV ? Continuez : vous pourrez l'envoyer plus tard par WhatsApp.</p>
+      <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/*" aria-describedby="cv-aide cv-erreur cv-info">
+      <p class="info" id="cv-info" aria-live="polite"></p>
+      <p class="erreur" id="cv-erreur" aria-live="polite"></p>
+    </div>
+
+    <fieldset class="question" aria-describedby="benevolat-erreur">
+      <legend>10. Si vous n'êtes pas retenu(e) pour le poste de secrétaire, acceptez-vous d'être contacté(e) pour du bénévolat à l'ONG ? <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <p class="aide">Le bénévolat est une autre forme d'engagement, non rémunérée, distincte du stage.</p>
+      <div class="choix-liste choix-ligne">
+        <label class="choix"><input type="radio" name="benevolat" value="Oui" required> Oui</label>
+        <label class="choix"><input type="radio" name="benevolat" value="Non"> Non</label>
+      </div>
+      <p class="erreur" id="benevolat-erreur" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="piege" aria-hidden="true">
+      <label for="site-web">Ne pas remplir</label>
+      <input id="site-web" name="site_web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+
+    <div class="accord">
+      <label class="choix choix-accord"><input type="checkbox" name="accord" value="oui" required aria-describedby="accord-erreur"> J'accepte que mes données servent uniquement à ce recrutement et au vivier de bénévoles de l'ONG AICHA.</label>
+      <p class="erreur" id="accord-erreur" aria-live="polite"></p>
+    </div>
+
+    <button type="submit" class="envoyer">Envoyer ma candidature</button>
+    <p class="mention">En envoyant ce formulaire, vous acceptez d'être contacté(e) par WhatsApp pour la suite du recrutement.</p>
+  </form>
 </main>
 <footer class="pied">
   <p>ONG AICHA · Abidjan, Côte d'Ivoire</p>
