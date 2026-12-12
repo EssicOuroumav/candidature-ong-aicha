@@ -153,7 +153,7 @@ function traiter(d) {
       'Nouvelle candidature secrétaire – ' + c.nom,
       'Nouvelle candidature reçue.\n\nNom : ' + c.nom + '\nCommune : ' + c.commune + '\nÉtudes : ' + c.etudes +
       '\nExpérience : ' + c.experience + '\nWord et Excel : ' + c.bureautique + '\nDisponibilité : ' + c.disponibilite +
-      '\nBénévolat : ' + c.benevolat + '\nScore : ' + scoreSelonBareme(c, !!cv) + ' / 13 (barème par défaut)' + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
+      '\nBénévolat : ' + c.benevolat + '\nScore : ' + scoreSelonBareme(c, !!cv, lireBareme()) + ' / ' + maxBareme(lireBareme()) + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
       '\n\nToutes les réponses : ' + SpreadsheetApp.openById(props.getProperty('FEUILLE_ID')).getUrl());
   } catch (err) {
     console.error("E-mail non envoyé : " + (err && err.name)); // la candidature reste enregistrée
@@ -242,7 +242,28 @@ function installerScore(classeur) {
   bar.getRange(1, 1, 1, 3).setValues([['Question', 'Réponse', 'Points']]).setFontWeight('bold');
   bar.getRange(2, 1, BAREME.length, 3).setValues(BAREME);
   var cl = classeur.insertSheet('Classement');
-  cl.getRange(1, 1, 1, 5).setValues([['Nom et prénoms', 'WhatsApp', 'Score', 'Statut', 'Date']]).setFontWeight('bold');
+  cl.getRange(1, 1, 1, 6).setValues([['Rang', 'Nom et prénoms', 'WhatsApp', 'Score', 'Statut', 'Date']]).setFontWeight('bold');
+  // Rang : deux scores égaux ont le même rang, marqué « ex æquo ».
+  for (var i = 2; i <= 16; i++) {
+    cl.getRange(i, 1).setFormula('=IF(D' + i + '="","",(COUNTIF($D$2:$D$16,">"&D' + i + ')+1)&IF(COUNTIF($D$2:$D$16,D' + i + ')>1," (ex æquo)",""))');
+  }
   // 15 meilleurs profils : score décroissant, puis arrivée la plus ancienne d'abord.
-  cl.getRange(2, 1).setFormula('=IFERROR(ARRAY_CONSTRAIN(SORT(FILTER({Candidatures!B2:B,Candidatures!C2:C,Candidatures!L2:L,Candidatures!M2:M,Candidatures!A2:A},Candidatures!B2:B<>""),3,FALSE,5,TRUE),15,5),"Aucune candidature pour le moment")');
+  cl.getRange(2, 2).setFormula('=IFERROR(ARRAY_CONSTRAIN(SORT(FILTER({Candidatures!B2:B,Candidatures!C2:C,Candidatures!L2:L,Candidatures!M2:M,Candidatures!A2:A},Candidatures!B2:B<>""),3,FALSE,5,TRUE),15,5),"Aucune candidature pour le moment")');
+}
+
+// Barème actuel de l'onglet (modifié par l'association), sinon barème par défaut.
+function lireBareme() {
+  var id = PropertiesService.getScriptProperties().getProperty('FEUILLE_ID');
+  var bar = id && SpreadsheetApp.openById(id).getSheetByName('Barème');
+  if (!bar || bar.getLastRow() < 2) return BAREME;
+  return bar.getRange(2, 1, bar.getLastRow() - 1, 3).getValues();
+}
+
+// Total possible : meilleure réponse de chaque question.
+function maxBareme(b) {
+  var max = {};
+  for (var i = 0; i < b.length; i++) max[b[i][0]] = Math.max(max[b[i][0]] || 0, Number(b[i][2]) || 0);
+  var t = 0;
+  for (var q in max) t += max[q];
+  return t;
 }
