@@ -93,7 +93,11 @@ export async function lancer() {
     proc.kill();
     await rm(dir, { recursive: true, force: true }).catch(() => {});
   };
-  return { send, once, fermer, journal };
+  const ecouteur = (fn) => {
+    listeners.push(fn);
+    return () => listeners.splice(listeners.indexOf(fn), 1);
+  };
+  return { send, once, ecouteur, fermer, journal };
 }
 
 export async function ouvrir(b, url, largeur = 375, hauteur = 812) {

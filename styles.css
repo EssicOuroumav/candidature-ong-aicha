@@ -295,3 +295,34 @@ textarea[aria-invalid] {
   text-align: center;
   color: var(--texte-doux);
 }
+
+/* Envoi et écrans de résultat */
+.etat-envoi {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: var(--erreur);
+  text-align: center;
+}
+
+.etat-envoi:empty {
+  display: none;
+}
+
+.resultat {
+  text-align: center;
+}
+
+.resultat h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  color: var(--vert-fonce);
+}
+
+.resultat h2:focus {
+  outline: none;
+}
+
+.resultat p {
+  margin: 0;
+  color: var(--texte-doux);
+}
