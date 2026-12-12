@@ -28,7 +28,8 @@ export function servir(routes = {}) {
     const url = new URL(req.url, "http://x");
     if (routes[url.pathname]) return routes[url.pathname](req, res);
     let p = normalize(join(RACINE, decodeURIComponent(url.pathname)));
-    if (!p.startsWith(RACINE)) {
+    // RACINE finit par « / » : un dossier voisin au nom proche (…-ong-aicha2) n'est pas servi.
+    if (!RACINE.endsWith("/") || !p.startsWith(RACINE)) {
       res.writeHead(403);
       return res.end();
     }
