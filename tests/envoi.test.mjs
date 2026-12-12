@@ -65,10 +65,12 @@ const envoyerEtAttendre = (ms = 800) => `new Promise((ok) => {
   const pendant = { desactive: f.querySelector(".envoyer").disabled, texte: f.querySelector(".envoyer").textContent };
   f.requestSubmit(); // double clic : ne doit rien renvoyer
   setTimeout(() => {
-    const r = document.getElementById("resultat");
+    // Une page sans écran de résultat donne un échec net, pas un blocage.
+    const r = document.getElementById("resultat") || Object.assign(document.createElement("section"), { hidden: true, innerHTML: "<h2></h2><p></p>" });
+    const zone = (id) => document.getElementById(id)?.textContent.trim() ?? "(absent)";
     ok({ pendant, formVisible: !f.hidden, resultatVisible: !r.hidden, titre: r.querySelector("h2").textContent.trim(),
-      texte: r.querySelector("p").textContent.trim(), etat: document.getElementById("envoi-etat").textContent.trim(),
-      cvErreur: document.getElementById("cv-erreur").textContent.trim(), nom: f.elements.nom.value,
+      texte: r.querySelector("p").textContent.trim(), etat: zone("envoi-etat"),
+      cvErreur: zone("cv-erreur"), nom: f.elements.nom.value,
       boutonActif: !f.querySelector(".envoyer").disabled, focus: document.activeElement?.tagName });
   }, ${ms});
 })`;
@@ -165,3 +167,12 @@ function remplacerConfig(m) {
       body: Buffer.from(`export const ADRESSE_SCRIPT = "${srv.base}/script";`).toString("base64"),
     });
 }
+
+test("publication : l'adresse du script vient de la variable du dépôt, contrôlée, jamais du code", async () => {
+  const { readFileSync } = await import("node:fs");
+  const w = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
+  assert.match(w, /vars\.ADRESSE_SCRIPT/);
+  assert.match(w, /https:\/\/script\.google\.com\/macros\/s\/\*\/exec/);
+  assert.match(w, /> _site\/config\.js/);
+  assert.match(readFileSync(new URL("../config.js", import.meta.url), "utf8"), /ADRESSE_SCRIPT = "";/);
+});

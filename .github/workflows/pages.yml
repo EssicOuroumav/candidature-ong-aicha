@@ -36,6 +36,17 @@ jobs:
           done
           if [ -d lib ]; then cp -r lib _site/; fi
           cp -r assets _site/
+      - name: Adresse du script Google (variable ADRESSE_SCRIPT du dépôt)
+        env:
+          ADRESSE_SCRIPT: ${{ vars.ADRESSE_SCRIPT }}
+        run: |
+          if [ -n "$ADRESSE_SCRIPT" ]; then
+            case "$ADRESSE_SCRIPT" in
+              https://script.google.com/macros/s/*/exec) ;;
+              *) echo "ADRESSE_SCRIPT doit être une adresse https://script.google.com/macros/s/…/exec"; exit 1 ;;
+            esac
+            printf 'export const ADRESSE_SCRIPT = "%s";\n' "$ADRESSE_SCRIPT" > _site/config.js
+          fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
