@@ -14,7 +14,7 @@
 ## Données personnelles (loi ivoirienne n° 2013-450)
 - Finalité : ce recrutement et le vivier de bénévoles, rien d'autre (mention sur la page, case d'accord obligatoire).
 - Conservation : suppression 6 mois après la fin du recrutement (à faire par le propriétaire : supprimer la feuille et le dossier).
-- Accès : le propriétaire seul ; rien n'est partagé par le script (aucun appel de partage, `tests/apps-script.test.mjs`).
+- Accès : le compte Google du propriétaire, qui peut partager la feuille avec l'équipe chargée du recrutement (et elle seule) ; rien n'est partagé par le script (aucun appel de partage, `tests/apps-script.test.mjs`).
 - Journal du script : seulement le nom de l'erreur, jamais une donnée de candidat (`tests/apps-script.test.mjs`, e-mail en panne).
 - Le dépôt ne contient aucun secret ni numéro réel (`tests/secrets.test.mjs`).
 

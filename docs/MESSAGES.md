@@ -25,4 +25,4 @@ Message distinct du recrutement : le bénévolat n'est ni un stage ni un lot de 
 
 > Bonjour [Prénom], ici l'ONG AICHA. Merci pour votre candidature au stage de secrétaire.
 > Nous avons reçu de nombreuses candidatures et ne pouvons pas donner suite à la vôtre pour ce poste.
-> Nous vous souhaitons une bonne continuation. Vos données seront supprimées à la fin du recrutement.
+> Nous vous souhaitons une bonne continuation. Vos données seront supprimées au plus tard 6 mois après la fin du recrutement.

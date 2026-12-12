@@ -7,7 +7,7 @@ une feuille Google Sheets pour les réponses, un dossier Google Drive pour les C
 
 1. Ouvrez **script.google.com** avec votre compte Gmail, puis cliquez sur **Nouveau projet**.
 2. Renommez le projet (en haut à gauche) : `Candidatures ONG AICHA`.
-3. Effacez le texte présent dans `Code.gs`, puis collez **tout** le contenu du fichier `apps-script/Code.gs` de ce dépôt. Cliquez sur l'icône de disquette pour enregistrer.
+3. Effacez le texte présent dans `Code.gs`, puis collez **tout** le contenu du fichier `Code.gs` : sur github.com, ouvrez le dépôt **candidature-ong-aicha**, dossier **apps-script**, fichier **Code.gs**, puis le bouton **Copy raw file** (deux carrés superposés, en haut à droite du fichier). Cliquez sur l'icône de disquette pour enregistrer.
 4. Dans la liste en haut, choisissez la fonction **setup**, puis cliquez sur **Exécuter**.
    Google demande une autorisation : choisissez votre compte, cliquez sur **Paramètres avancés**, puis **Accéder à Candidatures ONG AICHA**, puis **Autoriser**.
    C'est normal : le script est le vôtre, il crée la feuille et le dossier dans votre Drive et vous envoie les e-mails.
