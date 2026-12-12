@@ -172,7 +172,13 @@ test("publication : l'adresse du script vient de la variable du dépôt, contrô
   const { readFileSync } = await import("node:fs");
   const w = readFileSync(new URL("../.github/workflows/pages.yml", import.meta.url), "utf8");
   assert.match(w, /vars\.ADRESSE_SCRIPT/);
-  assert.match(w, /https:\/\/script\.google\.com\/macros\/s\/\*\/exec/);
+  // Seuls lettres, chiffres, _ et - entre /s/ et /exec : ni guillemet ni retour à la ligne ne peuvent passer.
+  const motif = w.match(/grep -Eqx '([^']+)'/)?.[1];
+  assert.ok(motif, "contrôle de l'adresse absent");
+  const re = new RegExp("^" + motif.replace(/\\\\/g, "\\") + "$");
+  assert.ok(re.test("https://script.google.com/macros/s/AbC_12-x/exec"));
+  for (const mauvais of ['https://script.google.com/macros/s/x";alert(1);"/exec', "https://script.google.com/macros/s/a\nb/exec", "https://evil.example/macros/s/x/exec"])
+    assert.ok(!re.test(mauvais), mauvais);
   assert.match(w, /> _site\/config\.js/);
   assert.match(readFileSync(new URL("../config.js", import.meta.url), "utf8"), /ADRESSE_SCRIPT = "";/);
 });

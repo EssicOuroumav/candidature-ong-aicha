@@ -113,13 +113,17 @@ document.addEventListener("candidature-prete", async (e) => {
     if (d.cv) d.cv = { nom: d.cv.name, base64: await lireBase64(d.cv) };
     const ctrl = new AbortController();
     const minuterie = setTimeout(() => ctrl.abort(), 60000);
-    const rep = await fetch(ADRESSE_SCRIPT, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" }, // requête simple : pas de pré-vérification CORS
-      body: JSON.stringify(d),
-      signal: ctrl.signal,
-    });
-    clearTimeout(minuterie);
+    let rep;
+    try {
+      rep = await fetch(ADRESSE_SCRIPT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // requête simple : pas de pré-vérification CORS
+        body: JSON.stringify(d),
+        signal: ctrl.signal,
+      });
+    } finally {
+      clearTimeout(minuterie);
+    }
     const r = await rep.json();
     if (r.code === "recu") {
       return afficherResultat("Candidature reçue. Merci !",
