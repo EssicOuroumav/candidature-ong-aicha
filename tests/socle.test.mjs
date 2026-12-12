@@ -28,12 +28,20 @@ test("index.html : identifiants uniques et chaque champ a son étiquette", () =>
     const id = balise.match(/\sid="([^"]+)"/)?.[1];
     assert.ok(id && new RegExp(`<label[^>]*for="${id}"`).test(h), `champ sans étiquette : ${balise}`);
   }
-  // Balises ouvrantes et fermantes équilibrées pour les blocs principaux.
-  for (const b of ["main", "form", "fieldset", "section", "label", "div"]) {
-    const o = (h.match(new RegExp(`<${b}[\\s>]`, "g")) || []).length;
-    const f = (h.match(new RegExp(`</${b}>`, "g")) || []).length;
-    assert.equal(o, f, `<${b}> ouvertes ${o}, fermées ${f}`);
+});
+
+test("index.html : toutes les balises sont bien imbriquées et fermées", () => {
+  const h = lire("index.html").replace(/<!--[\s\S]*?-->/g, "").replace(/<!DOCTYPE[^>]*>/i, "");
+  const vides = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+  const pile = [];
+  for (const m of h.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g)) {
+    const [, fin, nom] = m;
+    const n = nom.toLowerCase();
+    if (vides.has(n)) continue;
+    if (!fin) pile.push(n);
+    else assert.equal(pile.pop(), n, `</${n}> ferme une autre balise`);
   }
+  assert.deepEqual(pile, [], "balises jamais fermées");
 });
 
 test("publication GitHub Pages : vérification avant mise en ligne", () => {
