@@ -1,0 +1,94 @@
+/* Couleurs relevées sur le logo de l'ONG AICHA (vert), définies une seule fois. */
+:root {
+  --vert: #14663a;
+  --vert-fonce: #0d4a29;
+  --vert-pale: #e9f3ed;
+  --texte: #1b1f1c;
+  --texte-doux: #4a524c;
+  --fond: #f7faf8;
+  --carte: #ffffff;
+  --bord: #cfd9d2;
+  --erreur: #b3261e;
+  --erreur-fond: #fdecea;
+  --rayon: 14px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.entete {
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px 8px;
+}
+
+.entete img {
+  width: 180px;
+}
+
+main {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.surtitre {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vert);
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.45rem, 5.5vw, 2rem);
+  line-height: 1.2;
+  color: var(--vert-fonce);
+  overflow-wrap: anywhere;
+}
+
+.intro p:last-child {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.pied {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.pied p {
+  margin: 0;
+}
