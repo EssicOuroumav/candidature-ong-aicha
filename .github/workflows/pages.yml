@@ -1,0 +1,55 @@
+name: Publication GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérification complète (tests, Chrome sans fenêtre)
+        run: bash .claude/verifier.sh
+      - name: Préparer les seuls fichiers de la page
+        run: |
+          mkdir _site
+          cp index.html styles.css _site/
+          for f in app.js config.js; do
+            if [ -f "$f" ]; then cp "$f" _site/; fi
+          done
+          if [ -d lib ]; then cp -r lib _site/; fi
+          cp -r assets _site/
+      - name: Adresse du script Google (variable ADRESSE_SCRIPT du dépôt)
+        env:
+          ADRESSE_SCRIPT: ${{ vars.ADRESSE_SCRIPT }}
+        run: |
+          if [ -n "$ADRESSE_SCRIPT" ]; then
+            if ! printf '%s' "$ADRESSE_SCRIPT" | grep -Eqx 'https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec'; then
+              echo "ADRESSE_SCRIPT doit être une adresse https://script.google.com/macros/s/…/exec"
+              exit 1
+            fi
+            printf 'export const ADRESSE_SCRIPT = "%s";\n' "$ADRESSE_SCRIPT" > _site/config.js
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v4

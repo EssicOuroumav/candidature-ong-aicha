@@ -1,0 +1,350 @@
+/* Couleurs relevées sur le logo de l'ONG AICHA (vert), définies une seule fois. */
+:root {
+  --vert: #14663a;
+  --vert-fonce: #0d4a29;
+  --vert-pale: #e9f3ed;
+  --texte: #1b1f1c;
+  --texte-doux: #4a524c;
+  --fond: #f7faf8;
+  --carte: #ffffff;
+  --bord: #cfd9d2;
+  --erreur: #b3261e;
+  --erreur-fond: #fdecea;
+  --rayon: 14px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+.entete {
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px 8px;
+}
+
+.entete img {
+  width: 180px;
+}
+
+main {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.surtitre {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vert);
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.45rem, 5.5vw, 2rem);
+  line-height: 1.2;
+  color: var(--vert-fonce);
+  overflow-wrap: anywhere;
+}
+
+.intro p:last-child {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+.pied {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.pied p {
+  margin: 0;
+}
+
+/* Formulaire : un seul écran, gros champs, zones à toucher d'au moins 44 px. */
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  padding: 20px 16px;
+  box-shadow: 0 6px 24px rgba(13, 74, 41, 0.06);
+}
+
+.legende-obligatoire {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.obligatoire {
+  color: var(--erreur);
+  font-weight: 700;
+}
+
+.facultatif {
+  font-weight: 400;
+  color: var(--texte-doux);
+}
+
+.question {
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.question > label,
+.question legend {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="tel"],
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--texte);
+  background: #fff;
+  border: 1.5px solid var(--bord);
+  border-radius: 10px;
+}
+
+textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px;
+  font: inherit;
+  font-size: 16px;
+  border: 1.5px dashed var(--bord);
+  border-radius: 10px;
+  background: var(--fond);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+.choix:focus-within,
+.envoyer:focus-visible {
+  outline: 3px solid var(--vert);
+  outline-offset: 2px;
+}
+
+[aria-invalid] input,
+input[aria-invalid],
+textarea[aria-invalid] {
+  border-color: var(--erreur);
+}
+
+.choix-liste {
+  display: grid;
+  gap: 8px;
+}
+
+.choix-ligne {
+  grid-template-columns: 1fr 1fr;
+}
+
+.choix {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--bord);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.choix:has(input:checked) {
+  border-color: var(--vert);
+  background: var(--vert-pale);
+}
+
+.choix input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  font-size: 16px;
+  accent-color: var(--vert);
+}
+
+.choix-accord {
+  align-items: flex-start;
+  font-size: 0.95rem;
+}
+
+.choix-accord input {
+  margin-top: 2px;
+}
+
+.aide,
+.info {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.question > .aide:first-of-type {
+  margin: 0 0 8px;
+}
+
+.info {
+  color: var(--vert-fonce);
+  font-weight: 600;
+}
+
+.info:empty,
+.erreur:empty {
+  display: none;
+}
+
+.erreur {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  color: var(--erreur);
+  background: var(--erreur-fond);
+  border-radius: 8px;
+}
+
+.piege {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.accord {
+  margin-bottom: 18px;
+}
+
+.envoyer {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--vert);
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.envoyer:hover {
+  background: var(--vert-fonce);
+}
+
+.envoyer:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.mention {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+/* Envoi et écrans de résultat */
+.etat-envoi {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  color: var(--erreur);
+  text-align: center;
+}
+
+.etat-envoi:empty {
+  display: none;
+}
+
+.resultat {
+  text-align: center;
+}
+
+.resultat h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  color: var(--vert-fonce);
+}
+
+.resultat h2:focus {
+  outline: none;
+}
+
+.resultat p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+/* Mention sur les données personnelles */
+.confidentialite {
+  margin-top: 24px;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.confidentialite h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--texte);
+}
+
+.confidentialite p {
+  margin: 0 0 8px;
+}
+
+label a,
+.confidentialite a {
+  color: var(--vert-fonce);
+}
