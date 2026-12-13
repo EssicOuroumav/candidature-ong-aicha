@@ -41,6 +41,7 @@ export function environnement() {
   const autres = {};
   const classeur = {
     getId: () => "feuille-1",
+    getSpreadsheetLocale: () => etat.locale || "en_US",
     getUrl: () => "https://docs.google.com/spreadsheets/d/feuille-1",
     getSheets: () => [feuille],
     getSheetByName: (n) => (n === feuille.nom ? feuille : autres[n] || null),

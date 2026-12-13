@@ -19,6 +19,7 @@
 - Le dépôt ne contient aucun secret ni numéro réel (`tests/secrets.test.mjs`).
 
 ## À vérifier (non prouvé ici)
-- Comportement réel dans Google (formules du score et du classement, e-mail, dossier) : essai ZZTEST du guide `docs/INSTALLATION.md`.
+- Formules du score et du classement : écrites dans la langue de la feuille (« ; » en français), prouvé dans `tests/score.test.mjs` ; à confirmer dans la vraie feuille après `reparerScores`.
+- Comportement réel dans Google (e-mail, dossier) : essai ZZTEST du guide `docs/INSTALLATION.md`.
 - Plafonds Google d'un compte Gmail gratuit : environ 100 destinataires d'e-mails par jour. Chaque candidature avec e-mail en consomme 2 (alerte + accusé), soit environ 50 candidatures par jour avant que les e-mails s'arrêtent ; les candidatures restent enregistrées dans la feuille. Une personne malveillante pourrait épuiser ce quota avec de fausses candidatures (limité par le plafond de 30 par minute et le contrôle des doublons) : à surveiller.
 - Texte de la mention de confidentialité : à faire relire par un juriste.
