@@ -131,7 +131,8 @@ function traiter(d) {
   compte.put(cleMinute, String(n + 1), 120);
 
   var props = PropertiesService.getScriptProperties();
-  var feuille = SpreadsheetApp.openById(props.getProperty('FEUILLE_ID')).getSheetByName('Candidatures');
+  var classeur = SpreadsheetApp.openById(props.getProperty('FEUILLE_ID'));
+  var feuille = classeur.getSheetByName('Candidatures');
   var derniere = feuille.getLastRow();
   if (derniere > 1) {
     var numeros = feuille.getRange(2, COL_WHATSAPP, derniere - 1, 1).getValues();
@@ -151,7 +152,7 @@ function traiter(d) {
 
   var ligne = feuille.getLastRow() + 1;
   feuille.appendRow([new Date(), cellule(c.nom), "'" + c.whatsapp, cellule(c.commune), c.etudes, c.experience,
-    c.bureautique, c.disponibilite, cellule(c.motivation), lienCv, c.benevolat, formuleScore(ligne), STATUTS[0]]);
+    c.bureautique, c.disponibilite, cellule(c.motivation), lienCv, c.benevolat, formuleScore(ligne, classeur.getSpreadsheetLocale()), STATUTS[0]]);
 
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
@@ -243,13 +244,36 @@ var BAREME = [
 // Question du barème -> colonne de la feuille Candidatures (E à H).
 var COLONNES_SCORE = [["Niveau d'études", 'E'], ['Expérience', 'F'], ['Word et Excel', 'G'], ['Disponibilité', 'H']];
 
+// Google lit les formules écrites par le script dans la langue de la feuille : en français, les arguments
+// sont séparés par « ; » et les colonnes d'un tableau {…} par « \ ». Les formules sont écrites ici à l'anglaise
+// (virgules), puis adaptées à la langue de la feuille par localiser().
+var LANGUES_VIRGULE_DECIMALE = /^(fr|de|es|it|pt|nl|ru|pl|tr|sv|da|nb|nn|no|fi|cs|sk|hu|ro|el|uk|id|vi|bg|hr|sl|sr|lt|lv|et|ca|az|kk)(_|$)/;
+function separateurPointVirgule(locale) {
+  var l = String(locale || '');
+  if (/_CH$/.test(l)) return false; // Suisse : décimales avec un point
+  return LANGUES_VIRGULE_DECIMALE.test(l);
+}
+function localiser(formule, locale) {
+  if (!separateurPointVirgule(locale)) return formule;
+  var out = '', guillemets = false, accolades = 0;
+  for (var i = 0; i < formule.length; i++) {
+    var ch = formule.charAt(i);
+    if (ch === '"') guillemets = !guillemets;
+    else if (!guillemets && ch === '{') accolades++;
+    else if (!guillemets && ch === '}') accolades--;
+    else if (!guillemets && ch === ',') ch = accolades > 0 ? '\\' : ';';
+    out += ch;
+  }
+  return out;
+}
+
 // Formule du score d'une ligne : lit l'onglet Barème, donc un changement de barème recalcule tout.
-function formuleScore(n) {
+function formuleScore(n, locale) {
   var parts = COLONNES_SCORE.map(function (q) {
     return 'SUMIFS(\'Barème\'!$C:$C,\'Barème\'!$A:$A,"' + q[0].replace(/"/g, '""') + '",\'Barème\'!$B:$B,' + q[1] + n + ')';
   });
   parts.push('IF(LEFT(J' + n + ',4)="http",SUMIFS(\'Barème\'!$C:$C,\'Barème\'!$A:$A,"CV",\'Barème\'!$B:$B,"Joint"),0)');
-  return '=' + parts.join('+');
+  return localiser('=' + parts.join('+'), locale);
 }
 
 // Même calcul en JavaScript (pour l'e-mail de notification et les tests).
@@ -269,12 +293,35 @@ function installerScore(classeur) {
   bar.getRange(2, 1, BAREME.length, 3).setValues(BAREME);
   var cl = classeur.insertSheet('Classement');
   cl.getRange(1, 1, 1, 6).setValues([['Rang', 'Nom et prénoms', 'WhatsApp', 'Score', 'Statut', 'Date']]).setFontWeight('bold');
+  ecrireClassement(cl, classeur.getSpreadsheetLocale());
+}
+
+function ecrireClassement(cl, locale) {
   // Rang : deux scores égaux ont le même rang, marqué « ex æquo ».
   for (var i = 2; i <= 16; i++) {
-    cl.getRange(i, 1).setFormula('=IF(D' + i + '="","",(COUNTIF($D$2:$D$16,">"&D' + i + ')+1)&IF(COUNTIF($D$2:$D$16,D' + i + ')>1," (ex æquo)",""))');
+    cl.getRange(i, 1).setFormula(localiser('=IF(D' + i + '="","",(COUNTIF($D$2:$D$16,">"&D' + i + ')+1)&IF(COUNTIF($D$2:$D$16,D' + i + ')>1," (ex æquo)",""))', locale));
   }
   // 15 meilleurs profils : score décroissant, puis arrivée la plus ancienne d'abord.
-  cl.getRange(2, 2).setFormula('=IFERROR(ARRAY_CONSTRAIN(SORT(FILTER({Candidatures!B2:B,Candidatures!C2:C,Candidatures!L2:L,Candidatures!M2:M,Candidatures!A2:A},Candidatures!B2:B<>""),3,FALSE,5,TRUE),15,5),"Aucune candidature pour le moment")');
+  // Ordre : 0 = décroissant, 1 = croissant (des nombres plutôt que FALSE / TRUE, dont le nom change selon la langue).
+  cl.getRange(2, 2).setFormula(localiser('=IFERROR(ARRAY_CONSTRAIN(SORT(FILTER({Candidatures!B2:B,Candidatures!C2:C,Candidatures!L2:L,Candidatures!M2:M,Candidatures!A2:A},Candidatures!B2:B<>""),3,0,5,1),15,5),"Aucune candidature pour le moment")', locale));
+}
+
+// À lancer UNE fois à la main (menu Exécuter) pour réparer une feuille déjà créée : réécrit le score de chaque
+// candidature et les formules du Classement dans la langue de la feuille. Ne touche à aucune réponse ni aucun statut.
+function reparerScores() {
+  var verrou = LockService.getScriptLock();
+  if (!verrou.tryLock(30000)) throw new Error('Script occupé, réessayez dans une minute.');
+  try {
+    var classeur = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('FEUILLE_ID'));
+    var locale = classeur.getSpreadsheetLocale();
+    var feuille = classeur.getSheetByName('Candidatures');
+    var derniere = feuille.getLastRow();
+    for (var n = 2; n <= derniere; n++) feuille.getRange(n, COLONNES.indexOf('Score') + 1).setFormula(formuleScore(n, locale));
+    ecrireClassement(classeur.getSheetByName('Classement'), locale);
+    Logger.log('Scores réparés : ' + Math.max(0, derniere - 1) + ' ligne(s), langue de la feuille ' + locale + '.');
+  } finally {
+    verrou.releaseLock();
+  }
 }
 
 // Barème actuel de l'onglet (modifié par l'association), sinon barème par défaut.

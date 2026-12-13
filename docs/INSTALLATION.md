@@ -58,3 +58,12 @@ Faites cette étape **avant** d'accepter la mise à jour du formulaire sur GitHu
 3. **Déployer**, **Gérer les déploiements**, crayon sur le déploiement existant, *Version : Nouvelle version*, puis **Déployer**. Ne créez surtout pas un « Nouveau déploiement » : l'adresse changerait et le formulaire ne recevrait plus rien.
 4. Si Google redemande l'autorisation, acceptez avec votre compte, comme la première fois.
 5. Essai : envoyez une candidature **ZZTEST** avec un faux numéro et **votre propre adresse e-mail**. Vous devez recevoir l'alerte (avec la ligne « E-mail : … ») et l'accusé de réception « Votre candidature à l'ONG AICHA a bien été reçue ». Supprimez ensuite la ligne ZZTEST de la feuille.
+
+## Réparation : score et Classement en erreur (feuille en français)
+
+Les premières versions du script écrivaient les formules avec des virgules. Une feuille réglée en français attend des points-virgules : la colonne **Score** et l'onglet **Classement** affichaient une erreur. Les scores des e-mails d'alerte, eux, étaient justes. Le script adapte maintenant les formules à la langue de la feuille. Ne changez pas la langue de la feuille.
+
+1. Dans **script.google.com**, remplacez tout le contenu de `Code.gs` par la nouvelle version, puis enregistrez.
+2. En haut, choisissez la fonction **reparerScores** dans la liste à côté de **Exécuter**, puis cliquez sur **Exécuter** (une seule fois). Le journal affiche « Scores réparés : … ligne(s) ».
+3. **Déployer**, **Gérer les déploiements**, crayon, *Version : Nouvelle version*, puis **Déployer** (même adresse, ne créez pas de nouveau déploiement).
+4. Ouvrez la feuille : chaque ligne a un score, et l'onglet Classement affiche le rang et la liste.
