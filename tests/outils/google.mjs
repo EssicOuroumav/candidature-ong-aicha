@@ -88,6 +88,7 @@ export function environnement() {
     MailApp: {
       sendEmail: (a, sujet, corps) => {
         if (etat.mailEnPanne) throw new Error("quota");
+        if (etat.accuseEnPanne && a !== "proprietaire@exemple.test") throw new Error("quota");
         etat.mails.push({ a, sujet, corps });
       },
     },

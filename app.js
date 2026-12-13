@@ -1,6 +1,6 @@
 // Comportement du formulaire : contrôles avec messages en texte, saisie conservée, CV facultatif.
 // Quand tout est valide, la page émet l'événement « candidature-prete » (l'envoi est branché dessus).
-import { verifierFichier, verifierWhatsApp, MESSAGES } from "./lib/validation.mjs";
+import { verifierFichier, verifierWhatsApp, verifierEmail, MESSAGES } from "./lib/validation.mjs";
 import { ADRESSE_SCRIPT } from "./config.js";
 
 const form = document.getElementById("candidature");
@@ -29,6 +29,7 @@ form.addEventListener("input", (e) => {
   const n = e.target.name;
   if (n in MESSAGES && zoneErreur(n)?.textContent && !erreurDe(n)) montrer(n, "");
   if (n === "motivation") document.getElementById("motivation-compte").textContent = e.target.value.length;
+  if (n === "email" && zoneErreur("email").textContent && !verifierEmail(e.target.value)) montrer("email", "");
 });
 form.addEventListener("change", (e) => {
   const n = e.target.name;
@@ -52,6 +53,12 @@ form.addEventListener("submit", (e) => {
     const msg = erreurDe(n);
     montrer(n, msg);
     if (msg && !premier) premier = n;
+    // L'e-mail (facultatif) est contrôlé à sa place dans l'ordre du formulaire, juste après le WhatsApp.
+    if (n === "whatsapp") {
+      const m = verifierEmail(champ("email").value);
+      montrer("email", m);
+      if (m && !premier) premier = "email";
+    }
   }
   if (premier) {
     const el = champ(premier);
@@ -65,6 +72,7 @@ form.addEventListener("submit", (e) => {
     const el = champ(n);
     donnees[n] = n === "accord" ? el.checked : el.value.trim();
   }
+  donnees.email = champ("email").value.trim();
   donnees.site_web = champ("site_web").value;
   donnees.cv = cv.files[0] || null;
   document.dispatchEvent(new CustomEvent("candidature-prete", { detail: donnees }));
@@ -127,6 +135,7 @@ document.addEventListener("candidature-prete", async (e) => {
     const r = await rep.json();
     if (r.code === "recu") {
       return afficherResultat("Candidature reçue. Merci !",
+        (d.email ? "Un e-mail de confirmation vous a été envoyé (pensez à regarder dans les spams). " : "") +
         "Nous vous écrirons sur WhatsApp. Sans CV joint, vous pourrez nous l'envoyer en réponse à ce message.");
     }
     if (r.code === "doublon") {

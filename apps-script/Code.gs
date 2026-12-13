@@ -26,6 +26,8 @@ var COLONNES = ['Date', 'Nom et prénoms', 'WhatsApp', 'Commune / quartier', "Ni
   'Word et Excel', 'Disponibilité', 'Pourquoi ce poste', 'CV', 'Bénévolat', 'Score', 'Statut'];
 var STATUTS = ['À trier', 'Retenu secrétaire', 'Vivier bénévole', 'Écarté'];
 var COL_WHATSAPP = 3;
+// Même règle que lib/validation.mjs (MOTIF_EMAIL).
+var MOTIF_EMAIL = /^[^\s@<>"',;:()\[\]\\]+@[^\s@<>"',;:()\[\]\\]+\.[A-Za-z]{2,}$/;
 
 function setup() {
   var props = PropertiesService.getScriptProperties();
@@ -111,6 +113,9 @@ function traiter(d) {
     c[q] = d[q];
   }
   if (d.accord !== true) return { ok: false, code: 'invalide' };
+  // E-mail facultatif : une adresse douteuse est ignorée (pas d'accusé), la candidature n'est jamais perdue pour autant.
+  var email = texte(d.email, 254);
+  c.email = email && MOTIF_EMAIL.test(email) ? email : '';
 
   var cv = null;
   if (d.cv) {
@@ -153,13 +158,34 @@ function traiter(d) {
       'Nouvelle candidature secrétaire – ' + c.nom,
       'Nouvelle candidature reçue.\n\nNom : ' + c.nom + '\nCommune : ' + c.commune + '\nÉtudes : ' + c.etudes +
       '\nExpérience : ' + c.experience + '\nWord et Excel : ' + c.bureautique + '\nDisponibilité : ' + c.disponibilite +
-      '\nBénévolat : ' + c.benevolat + '\nScore : ' + scoreSelonBareme(c, !!cv, lireBareme()) + ' / ' + maxBareme(lireBareme()) + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
+      '\nBénévolat : ' + c.benevolat + '\nE-mail : ' + (c.email ? c.email + ' (accusé de réception envoyé)' : 'non fourni') + '\nScore : ' + scoreSelonBareme(c, !!cv, lireBareme()) + ' / ' + maxBareme(lireBareme()) + '\nCV : ' + (cv ? 'joint (dans le dossier Drive)' : 'à envoyer par WhatsApp') +
       '\n\nToutes les réponses : ' + SpreadsheetApp.openById(props.getProperty('FEUILLE_ID')).getUrl());
   } catch (err) {
     console.error("E-mail non envoyé : " + (err && err.name)); // la candidature reste enregistrée
   }
+
+  if (c.email) {
+    try {
+      MailApp.sendEmail(c.email, ACCUSE.sujet, ACCUSE.corps, { name: 'ONG AICHA' });
+    } catch (err) {
+      console.error('Accusé de réception non envoyé : ' + (err && err.name)); // la candidature reste enregistrée
+    }
+  }
   return { ok: true, code: 'recu' };
 }
+
+// Accusé de réception au candidat. Texte fixe, sans aucune donnée saisie : l'adresse étant libre,
+// personne ne peut se servir du formulaire pour faire envoyer son propre texte depuis le Gmail de l'ONG.
+var ACCUSE = {
+  sujet: 'Votre candidature à l\'ONG AICHA a bien été reçue',
+  corps: 'Bonjour,\n\n' +
+    'L\'ONG AICHA vous remercie de l\'intérêt que vous portez à notre organisation et vous confirme la bonne réception ' +
+    'de votre candidature au poste de secrétaire bénévole (stage).\n\n' +
+    'Votre dossier est en cours d\'étude. Si votre profil est retenu, nous vous recontacterons sur votre numéro WhatsApp ' +
+    'pour la suite. Restez attentif(ve) à vos messages dans les prochains jours.\n\n' +
+    'Cordialement,\n\nL\'équipe de l\'ONG AICHA\nSoutenir pour soulager\nSiège : Port-Bouët, Abidjan\n\n' +
+    '---\nCeci est un message automatique d\'accusé de réception. Merci de ne pas y répondre.'
+};
 
 
 function verifierCv(f) {

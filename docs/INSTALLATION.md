@@ -48,3 +48,13 @@ Adresse du formulaire : **https://essicouroumav.github.io/candidature-ong-aicha/
 - **Changer le barème** : onglet **Barème**, colonne *Points*. Tous les scores se recalculent.
 - **Fermer les candidatures** : dans script.google.com, **Déployer**, **Gérer les déploiements**, puis archivez le déploiement. La page affiche alors une erreur d'envoi ; supprimez aussi la variable `ADRESSE_SCRIPT` et relancez la publication pour afficher « Formulaire en préparation ».
 - **Modifier le script** : après un changement de `Code.gs`, faites **Déployer**, **Gérer les déploiements**, crayon, *Version : Nouvelle version*. L'adresse ne change pas.
+
+## Mise à jour : e-mail facultatif et accusé de réception automatique
+
+Faites cette étape **avant** d'accepter la mise à jour du formulaire sur GitHub. Sinon, les candidats qui donnent leur e-mail verraient « un e-mail de confirmation vous a été envoyé » sans le recevoir. Le lien de la publicité ne change pas.
+
+1. Ouvrez votre projet sur **script.google.com**.
+2. Remplacez tout le contenu de `Code.gs` par la nouvelle version (fichier `apps-script/Code.gs` du dépôt), puis enregistrez (icône disquette).
+3. **Déployer**, **Gérer les déploiements**, crayon sur le déploiement existant, *Version : Nouvelle version*, puis **Déployer**. Ne créez surtout pas un « Nouveau déploiement » : l'adresse changerait et le formulaire ne recevrait plus rien.
+4. Si Google redemande l'autorisation, acceptez avec votre compte, comme la première fois.
+5. Essai : envoyez une candidature **ZZTEST** avec un faux numéro et **votre propre adresse e-mail**. Vous devez recevoir l'alerte (avec la ligne « E-mail : … ») et l'accusé de réception « Votre candidature à l'ONG AICHA a bien été reçue ». Supprimez ensuite la ligne ZZTEST de la feuille.

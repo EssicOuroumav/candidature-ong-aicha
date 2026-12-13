@@ -1,8 +1,8 @@
-// t2 : le formulaire mobile (10 questions, CV facultatif), dans un vrai Chrome à 375 px.
+// t2 : le formulaire mobile (11 questions, CV et e-mail facultatifs), dans un vrai Chrome à 375 px.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { servir, lancer, ouvrir, evaluer } from "./outils/navigateur.mjs";
-import { verifierFichier, verifierWhatsApp, TAILLE_MAX_CV } from "../lib/validation.mjs";
+import { verifierFichier, verifierWhatsApp, verifierEmail, TAILLE_MAX_CV } from "../lib/validation.mjs";
 
 test("CV : 6 Mo refusé, type non autorisé refusé, PDF / Word / photo acceptés, absence acceptée", () => {
   const mo = 1024 * 1024;
@@ -20,6 +20,13 @@ test("WhatsApp : moins de 8 chiffres refusé, formats ivoiriens acceptés", () =
   for (const n of ["", "12345", "07 00 00", "abcdefghij"]) assert.match(verifierWhatsApp(n), /numéro/i, n);
   for (const n of ["07 00 00 00 00", "0700000000", "+225 07 00 00 00 00", "+33 6 12 34 56 78"]) assert.equal(verifierWhatsApp(n), null, n);
   assert.match(verifierWhatsApp("1".repeat(16)), /numéro/i);
+});
+
+test("e-mail facultatif : vide accepté, adresses courantes acceptées, adresse douteuse refusée avec un message", () => {
+  for (const v of ["", "   ", "awa.kone@gmail.com", "a_b-c+d@yahoo.fr", "Awa@Outlook.COM"]) assert.equal(verifierEmail(v), null, v);
+  for (const v of ["awa", "awa@", "@gmail.com", "awa@gmail", "awa kone@gmail.com", "a@b.c", "x<y>@gmail.com", "a@b.com, c@d.com"])
+    assert.match(verifierEmail(v), /e-mail n'est pas valide/, v);
+  assert.match(verifierEmail("a".repeat(250) + "@x.com"), /pas valide/);
 });
 
 let srv, b;
@@ -120,6 +127,31 @@ test("WhatsApp invalide : message sous le champ, saisie conservée, rien n'est e
   assert.deepEqual(v, ["12345", "Awa Koné", "BTS / Licence", "whatsapp"]);
 });
 
+test("e-mail : vide, la candidature part avec un e-mail vide ; adresse douteuse, message sous le champ et rien n'est envoyé ; corrigée, elle part", async () => {
+  await ouvrir(b, srv.base + "/index.html", 375);
+  await evaluer(b, remplirValide);
+  const champ = await evaluer(b, `(() => { const e = document.querySelector("form#candidature").elements.email;
+    return { type: e.type, req: e.required, auto: e.autocomplete, label: document.querySelector('label[for="email"]').textContent.replace(/\\s+/g, " ").trim() }; })()`);
+  assert.deepEqual(champ, { type: "email", req: false, auto: "email", label: "3. Adresse e-mail (facultatif)" });
+  const detail = `new Promise((ok) => {
+    let d = null;
+    document.addEventListener("candidature-prete", (e) => { d = e.detail; }, { once: true });
+    document.querySelector("form#candidature").requestSubmit();
+    setTimeout(() => ok({ email: d && d.email, prete: !!d, erreur: document.getElementById("email-erreur").textContent.trim(), focus: document.activeElement?.name }), 150);
+  })`;
+  let r = await evaluer(b, detail);
+  assert.deepEqual([r.prete, r.email], [true, ""]);
+  await evaluer(b, `(() => { const e = document.querySelector("form#candidature").elements.email; e.value = "awa@gmail"; })()`);
+  r = await evaluer(b, detail);
+  assert.equal(r.prete, false);
+  assert.match(r.erreur, /pas valide/);
+  assert.equal(r.focus, "email");
+  await evaluer(b, `(() => { const e = document.querySelector("form#candidature").elements.email; e.value = " awa.kone@gmail.com "; e.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  assert.equal(await evaluer(b, `document.getElementById("email-erreur").textContent`), "", "message effacé dès la correction");
+  r = await evaluer(b, detail);
+  assert.deepEqual([r.prete, r.email, r.erreur], [true, "awa.kone@gmail.com", ""]);
+});
+
 test("CV de 6 Mo puis fichier .exe : message en texte, fichier retiré, le formulaire part sans CV", async () => {
   await ouvrir(b, srv.base + "/index.html", 375);
   await evaluer(b, remplirValide);
@@ -164,8 +196,8 @@ test("parcours chronométré (saisie réaliste sur téléphone) : moins de 3 min
     const f = document.querySelector("form#candidature");
     return { questions: f.querySelectorAll(".question").length, groupes: new Set([...f.querySelectorAll("input[type=radio]")].map((e) => e.name)).size };
   })()`);
-  assert.equal(q.questions, 10);
-  const saisie = "Awa Koné".length + "0700000000".length + "Yopougon".length + "J'aime organiser et je maîtrise Word et Excel.".length;
+  assert.equal(q.questions, 11);
+  const saisie = "Awa Koné".length + "0700000000".length + "awa.kone@gmail.com".length + "Yopougon".length + "J'aime organiser et je maîtrise Word et Excel.".length;
   const secondes = saisie / 2 + (q.groupes + 1) * 2 + q.questions * 4 + 10 + 20 + 3;
   assert.ok(secondes < 180, `${secondes} s`);
 });

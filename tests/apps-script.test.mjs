@@ -140,3 +140,50 @@ test("40 envois invalides dans la minute ne bloquent pas une vraie candidature",
   assert.equal(g.post(candidature()).code, "recu");
   assert.equal(g.etat.lignes.length, 1);
 });
+
+test("e-mail fourni : accusé de réception au candidat (texte fixe, « ne pas répondre ») et adresse dans l'alerte", () => {
+  const g = installe();
+  assert.equal(g.post(candidature({ email: "awa.kone@gmail.com" })).code, "recu");
+  assert.equal(g.etat.lignes.length, 1);
+  assert.equal(g.etat.lignes[0].length, 13, "la feuille garde ses 13 colonnes");
+  assert.equal(g.etat.mails.length, 2);
+  const [alerte, accuse] = g.etat.mails;
+  assert.equal(alerte.a, "proprietaire@exemple.test");
+  assert.match(alerte.corps, /E-mail : awa\.kone@gmail\.com \(accusé de réception envoyé\)/);
+  assert.equal(accuse.a, "awa.kone@gmail.com");
+  assert.match(accuse.sujet, /bien été reçue/);
+  assert.match(accuse.corps, /bonne réception/);
+  assert.match(accuse.corps, /WhatsApp/);
+  assert.match(accuse.corps, /Merci de ne pas y répondre/);
+  assert.doesNotMatch(accuse.corps, /Awa|Yopougon|07 00/, "aucune donnée saisie dans l'accusé");
+});
+
+test("sans e-mail ou e-mail douteux : candidature enregistrée, aucun accusé, « non fourni » dans l'alerte", () => {
+  const g = installe();
+  assert.equal(g.post(candidature()).code, "recu");
+  assert.equal(g.post(candidature({ whatsapp: "05 11 22 33 44", email: "pas-une-adresse" })).code, "recu");
+  assert.equal(g.post(candidature({ whatsapp: "01 11 22 33 44", email: "a@b.com, spam@x.com" })).code, "recu");
+  assert.equal(g.etat.lignes.length, 3);
+  assert.deepEqual(g.etat.mails.map((m) => m.a), ["proprietaire@exemple.test", "proprietaire@exemple.test", "proprietaire@exemple.test"]);
+  assert.ok(g.etat.mails.every((m) => /E-mail : non fourni/.test(m.corps)));
+});
+
+test("accusé en panne : la candidature et l'alerte passent, rien de personnel dans le journal", () => {
+  const g = installe();
+  g.etat.accuseEnPanne = true;
+  assert.equal(g.post(candidature({ email: "awa.kone@gmail.com" })).code, "recu");
+  assert.equal(g.etat.lignes.length, 1);
+  assert.equal(g.etat.mails.length, 1);
+  assert.ok(g.etat.journal.some((m) => /Accusé de réception non envoyé/.test(m)));
+  assert.ok(!g.etat.journal.some((m) => /awa|kone/i.test(m)));
+});
+
+test("doublon, champ piège ou données invalides : aucun accusé envoyé", () => {
+  const g = installe();
+  g.post(candidature({ email: "awa.kone@gmail.com" }));
+  const avant = g.etat.mails.length;
+  assert.equal(g.post(candidature({ email: "awa.kone@gmail.com" })).code, "doublon");
+  assert.equal(g.post(candidature({ whatsapp: "05 00 00 00 01", email: "x@gmail.com", site_web: "http://spam" })).code, "recu");
+  assert.equal(g.post(candidature({ whatsapp: "05 00 00 00 02", email: "y@gmail.com", etudes: "inventé" })).code, "invalide");
+  assert.equal(g.etat.mails.length, avant);
+});

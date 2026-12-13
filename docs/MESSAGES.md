@@ -11,7 +11,7 @@ Remplacez les éléments entre crochets avant l'envoi.
 > [Si pas de CV reçu :] Si vous avez un CV, vous pouvez nous l'envoyer en réponse à ce message.
 > Merci de nous confirmer votre présence.
 
-## 2. Vivier de bénévoles (personnes non retenues pour le stage, ayant répondu « Oui » à la question 10)
+## 2. Vivier de bénévoles (personnes non retenues pour le stage, ayant répondu « Oui » à la question sur le bénévolat)
 
 Message distinct du recrutement : le bénévolat n'est ni un stage ni un lot de consolation.
 
