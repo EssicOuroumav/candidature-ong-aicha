@@ -39,13 +39,20 @@
     </div>
 
     <div class="question">
-      <label for="commune">3. Commune ou quartier de résidence <span class="obligatoire" aria-hidden="true">*</span></label>
+      <label for="email">3. Adresse e-mail <span class="facultatif">(facultatif)</span></label>
+      <p class="aide" id="email-aide">Pour recevoir la confirmation de votre candidature.</p>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="nom@exemple.com" aria-describedby="email-aide email-erreur">
+      <p class="erreur" id="email-erreur" aria-live="polite"></p>
+    </div>
+
+    <div class="question">
+      <label for="commune">4. Commune ou quartier de résidence <span class="obligatoire" aria-hidden="true">*</span></label>
       <input id="commune" name="commune" type="text" autocomplete="address-level2" maxlength="60" placeholder="Exemple : Yopougon" required aria-describedby="commune-erreur">
       <p class="erreur" id="commune-erreur" aria-live="polite"></p>
     </div>
 
     <fieldset class="question" aria-describedby="etudes-erreur">
-      <legend>4. Niveau d'études <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <legend>5. Niveau d'études <span class="obligatoire" aria-hidden="true">*</span></legend>
       <div class="choix-liste">
         <label class="choix"><input type="radio" name="etudes" value="BEPC" required> BEPC</label>
         <label class="choix"><input type="radio" name="etudes" value="BAC"> BAC</label>
@@ -56,7 +63,7 @@
     </fieldset>
 
     <fieldset class="question" aria-describedby="experience-erreur">
-      <legend>5. Expérience en secrétariat ou administration <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <legend>6. Expérience en secrétariat ou administration <span class="obligatoire" aria-hidden="true">*</span></legend>
       <div class="choix-liste">
         <label class="choix"><input type="radio" name="experience" value="Aucune" required> Aucune</label>
         <label class="choix"><input type="radio" name="experience" value="Moins de 6 mois"> Moins de 6 mois</label>
@@ -67,7 +74,7 @@
     </fieldset>
 
     <fieldset class="question" aria-describedby="bureautique-erreur">
-      <legend>6. Maîtrise de Word et Excel <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <legend>7. Maîtrise de Word et Excel <span class="obligatoire" aria-hidden="true">*</span></legend>
       <div class="choix-liste">
         <label class="choix"><input type="radio" name="bureautique" value="Débutant" required> Débutant</label>
         <label class="choix"><input type="radio" name="bureautique" value="Intermédiaire"> Intermédiaire</label>
@@ -77,7 +84,7 @@
     </fieldset>
 
     <fieldset class="question" aria-describedby="disponibilite-erreur">
-      <legend>7. Disponibilité <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <legend>8. Disponibilité <span class="obligatoire" aria-hidden="true">*</span></legend>
       <div class="choix-liste">
         <label class="choix"><input type="radio" name="disponibilite" value="Temps plein" required> Temps plein</label>
         <label class="choix"><input type="radio" name="disponibilite" value="Mi-temps"> Mi-temps</label>
@@ -87,13 +94,13 @@
     </fieldset>
 
     <div class="question">
-      <label for="motivation">8. Pourquoi ce poste ? <span class="facultatif">(facultatif, 2 lignes)</span></label>
+      <label for="motivation">9. Pourquoi ce poste ? <span class="facultatif">(facultatif, 2 lignes)</span></label>
       <textarea id="motivation" name="motivation" rows="2" maxlength="200" aria-describedby="motivation-aide"></textarea>
       <p class="aide" id="motivation-aide"><span id="motivation-compte">0</span> / 200 caractères</p>
     </div>
 
     <div class="question">
-      <label for="cv">9. Votre CV <span class="facultatif">(facultatif)</span></label>
+      <label for="cv">10. Votre CV <span class="facultatif">(facultatif)</span></label>
       <p class="aide" id="cv-aide">PDF, Word ou photo, 5 Mo maximum. Pas de CV ? Continuez : vous pourrez l'envoyer plus tard par WhatsApp.</p>
       <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/*" aria-describedby="cv-aide cv-erreur cv-info">
       <p class="info" id="cv-info" aria-live="polite"></p>
@@ -101,7 +108,7 @@
     </div>
 
     <fieldset class="question" aria-describedby="benevolat-erreur">
-      <legend>10. Si vous n'êtes pas retenu(e) pour le poste de secrétaire, acceptez-vous d'être contacté(e) pour du bénévolat à l'ONG ? <span class="obligatoire" aria-hidden="true">*</span></legend>
+      <legend>11. Si vous n'êtes pas retenu(e) pour le poste de secrétaire, acceptez-vous d'être contacté(e) pour du bénévolat à l'ONG ? <span class="obligatoire" aria-hidden="true">*</span></legend>
       <p class="aide">Le bénévolat est une autre forme d'engagement, non rémunérée, distincte du stage.</p>
       <div class="choix-liste choix-ligne">
         <label class="choix"><input type="radio" name="benevolat" value="Oui" required> Oui</label>
@@ -127,7 +134,7 @@
 
   <section id="confidentialite" class="confidentialite">
     <h2>Vos données</h2>
-    <p>Vos réponses et votre CV servent uniquement à ce recrutement et, si vous l'acceptez, au vivier de bénévoles de l'ONG AICHA. Seule l'équipe chargée du recrutement y a accès ; elles ne sont ni vendues ni partagées.</p>
+    <p>Vos réponses et votre CV servent uniquement à ce recrutement et, si vous l'acceptez, au vivier de bénévoles de l'ONG AICHA. Seule l'équipe chargée du recrutement y a accès ; elles ne sont ni vendues ni partagées. Si vous indiquez votre adresse e-mail, elle sert seulement à vous confirmer la réception de votre candidature.</p>
     <p>Elles sont supprimées 6 mois après la fin du recrutement. Pour les consulter, les corriger ou les faire supprimer avant, écrivez-nous sur WhatsApp en réponse à notre message, ou au numéro indiqué dans l'annonce (loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel).</p>
   </section>
 
