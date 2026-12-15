@@ -46,7 +46,8 @@ Adresse du formulaire : **https://essicouroumav.github.io/candidature-ong-aicha/
 - **Lien pour la publicité Facebook** : `https://essicouroumav.github.io/candidature-ong-aicha/?src=fb`
 - **Trier** : onglet **Classement** (les 15 meilleurs scores), puis colonne **Statut** de l'onglet Candidatures : *Retenu secrétaire*, *Vivier bénévole* ou *Écarté*.
 - **Changer le barème** : onglet **Barème**, colonne *Points*. Tous les scores se recalculent.
-- **Fermer les candidatures** : dans script.google.com, **Déployer**, **Gérer les déploiements**, puis archivez le déploiement. La page affiche alors une erreur d'envoi ; supprimez aussi la variable `ADRESSE_SCRIPT` et relancez la publication pour afficher « Formulaire en préparation ».
+- **Fermeture automatique** : la date est dans `lib/cloture.mjs` (15 décembre 2026 à 15 h, heure d'Abidjan). À partir de cette heure, la page affiche « Candidatures closes » et n'envoie plus rien ; la feuille et les CV restent dans votre Drive. Pour rouvrir, changer la date (ou la vider) et publier.
+- **Fermer les candidatures à la main** : dans script.google.com, **Déployer**, **Gérer les déploiements**, puis archivez le déploiement. La page affiche alors une erreur d'envoi ; supprimez aussi la variable `ADRESSE_SCRIPT` et relancez la publication pour afficher « Formulaire en préparation ».
 - **Modifier le script** : après un changement de `Code.gs`, faites **Déployer**, **Gérer les déploiements**, crayon, *Version : Nouvelle version*. L'adresse ne change pas.
 
 ## Mise à jour : e-mail facultatif et accusé de réception automatique

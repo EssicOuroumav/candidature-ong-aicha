@@ -27,6 +27,12 @@ export function servir(routes = {}) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     if (routes[url.pathname]) return routes[url.pathname](req, res);
+    // Les essais de la page ne dépendent pas de l'heure réelle : formulaire ouvert, sauf si un test sert sa propre date.
+    if (url.pathname === "/lib/cloture.mjs") {
+      const vrai = await readFile(join(RACINE, "lib/cloture.mjs"), "utf8");
+      res.writeHead(200, { "content-type": "text/javascript" });
+      return res.end(vrai.replace(/export const CLOTURE = "[^"]*";/, `export const CLOTURE = "";`));
+    }
     let p = normalize(join(RACINE, decodeURIComponent(url.pathname)));
     // RACINE finit par « / » : un dossier voisin au nom proche (…-ong-aicha2) n'est pas servi.
     if (!RACINE.endsWith("/") || !p.startsWith(RACINE)) {
