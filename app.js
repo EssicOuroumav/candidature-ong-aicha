@@ -2,6 +2,7 @@
 // Quand tout est valide, la page émet l'événement « candidature-prete » (l'envoi est branché dessus).
 import { verifierFichier, verifierWhatsApp, verifierEmail, MESSAGES } from "./lib/validation.mjs";
 import { ADRESSE_SCRIPT } from "./config.js";
+import { estFerme, MESSAGE_FERME } from "./lib/cloture.mjs";
 
 const form = document.getElementById("candidature");
 const champ = (n) => form.elements[n];
@@ -104,6 +105,14 @@ function lireBase64(fichier) {
   });
 }
 
+// Candidatures closes : le formulaire est remplacé par le message, dès l'ouverture de la page
+// ou au moment d'envoyer si la page avait été ouverte avant l'heure de fermeture.
+const fermer = () => {
+  document.getElementById("confidentialite").hidden = true; // plus rien n'est collecté
+  afficherResultat(MESSAGE_FERME.titre, MESSAGE_FERME.texte);
+};
+if (estFerme()) fermer();
+
 if (!ADRESSE_SCRIPT) {
   etat.textContent = "Formulaire en préparation : les candidatures ne sont pas encore ouvertes. Revenez un peu plus tard.";
   bouton.disabled = true;
@@ -111,6 +120,7 @@ if (!ADRESSE_SCRIPT) {
 
 let enCours = false;
 document.addEventListener("candidature-prete", async (e) => {
+  if (estFerme()) return fermer();
   if (!ADRESSE_SCRIPT || enCours) return;
   enCours = true;
   bouton.disabled = true;
